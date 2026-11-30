@@ -1,0 +1,29 @@
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# IDE and Editor Settings
+.vscode/
+.idea/
+*.swp
+
+# Environment Variables and Secrets
+.env
+.env.local
+secrets.json
+
+# Logs and Temporary Files
+*.log
+npm-debug.log*
+yarn-error.log*
+tmp/
+
+# Dependencies and Build Outputs
+node_modules/
+dist/
+build/
+__pycache__/
+*.py[cod]
+venv/
+
+sample.txt
