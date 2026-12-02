@@ -3,15 +3,14 @@
 
 ## 1. Overview
 
-Data ingestion ဆိုတာ source အမျိုးမျိုးက data တွေကို
-RAG system မှာ အသုံးပြုနိုင်အောင် ပြင်ဆင်ပေးတဲ့ process ဖြစ်တယ်။
+Data ingestion prepares data from different sources for use in a RAG system.
 
 ### RAG Ingestion Pipeline
 
 ```text
 Data Sources
      ↓
-Document Loading  ← Current Stage
+Document Loading  ← This guide
      ↓
 Text Splitting
      ↓
@@ -20,18 +19,16 @@ Embedding
 Vector Store
 ```
 
-Document Loader ရဲ့ အဓိကတာဝန်က source data တွေကို
-LangChain Document objects အဖြစ် ပြောင်းပေးဖို့ဖြစ်တယ်။
+A document loader turns source data into LangChain Document objects.
 
 ## 2. Choosing a Document Loader
 
 `langchain-community` package was sunset in May 2026
 and is no longer actively maintained.
 
-ဒါကြောင့် standalone integration packages တွေကို အသုံးပြုမယ်။
+This project uses standalone integration packages.
 
-Document Loader ရွေးချယ်ရာမှာ data source ပေါ်မူတည်ပြီး
-သင့်တော်တဲ့ integration ကို ရွေးချယ်နိုင်တယ်။
+Choose an integration that fits the source you want to load.
 
 | Integration | Use Case |
 |---|---|
@@ -45,10 +42,9 @@ https://docs.langchain.com/oss/python/integrations/document_loaders
 
 ## 3. Why Unstructured?
 
-ဒီ project မှာ file format အမျိုးမျိုးကို loader တစ်ခုတည်းနဲ့
-ဖတ်နိုင်ဖို့ Unstructured ကို ရွေးချယ်ထားတယ်။
+This project uses Unstructured to read different source formats with one loader.
 
-Supported sources include:
+Unstructured can process the following sources with the required dependencies.
 
 - TXT
 - PDF
@@ -59,11 +55,11 @@ Supported sources include:
 - PowerPoint
 - Images
 
-Unstructured က တစ်ခုတည်းသော ရွေးချယ်စရာမဟုတ်ပါဘူး။
-Project requirements ပေါ်မူတည်ပြီး အခြား loader တွေကိုလည်း
-အသုံးပြုနိုင်တယ်။
+Other loaders may suit different source types or project requirements. For this lab, start with a plain text file.
 
 ## 4. Installation
+
+Run `uv sync` to install the lab’s existing dependencies. The examples below show which packages to add in a new project or when enabling more file formats.
 
 ### Basic local installation
 
@@ -85,10 +81,10 @@ uv add "langchain-unstructured[local]"
 
 Note:
 
-- Full local installation မှာ dependencies များစွာပါဝင်တယ်။
-- PDF processing dependencies တွေက installation ကြာနိုင်တယ်။
-- လိုအပ်တဲ့ file formats အတွက်သာ install လုပ်သင့်တယ်။
-- Local processing အတွက် Unstructured API key မလိုပါ။
+- The full local installation includes many dependencies.
+- PDF processing dependencies can take longer to install.
+- Install the optional dependencies for the formats you need.
+- Local processing works without an Unstructured API key.
 
 ## 5. How Unstructured Works
 
@@ -108,9 +104,7 @@ LangChain Documents
     └── metadata
 ```
 
-Partitioning ဆိုတာ document တစ်ခုထဲက content တွေကို
-heading, paragraph, table စတဲ့ elements တွေအဖြစ်
-ခွဲခြားထုတ်ယူခြင်းဖြစ်တယ်။
+Partitioning breaks a document into elements such as headings, paragraphs, and tables.
 
 ## 6. Basic Usage
 
@@ -146,7 +140,7 @@ documents = loader.load()
 
 ## 7. Loader Output
 
-All loaders return LangChain Document objects.
+The loader returns LangChain Document objects.
 
 ```python
 Document(
@@ -190,22 +184,15 @@ documents = loader.load()
 | max_characters | Maximum characters per combined chunk |
 | include_orig_elements | Preserve original elements in metadata |
 
-`basic` strategy က extracted elements တွေကို
-သတ်မှတ်ထားတဲ့ character limit အတွင်း ပေါင်းပေးတယ်။
+The `basic` strategy groups extracted elements into chunks within the character limit.
 
-`max_characters=1000000` သတ်မှတ်ထားခြင်းက
-elements တွေကို ကြီးမားတဲ့ Document အဖြစ် ပေါင်းယူဖို့ဖြစ်တယ်။
-Document တစ်ခုတည်းရမယ်လို့တော့ အာမမခံနိုင်ပါဘူး။
+`max_characters=1000000` lets the loader group elements into larger documents. The loader can still return more than one document.
 
-`include_orig_elements=False` က မူလ elements တွေရဲ့
-အသေးစိတ်အချက်အလက်တွေကို metadata ထဲမှာ ထပ်မသိမ်းတာဖြစ်တယ်။
-Extracted text ကို ဖျက်ပစ်တာမဟုတ်ပါဘူး။
+`include_orig_elements=False` keeps the extracted text and leaves the original element details out of the metadata.
 
 ### Why this configuration?
 
-Unstructured မှာ built-in chunking ပါဝင်ပေမဲ့
-ဒီ project မှာ loading နဲ့ splitting ကို
-သီးခြားစီ ထိန်းချုပ်ချင်လို့ဖြစ်တယ်။
+Unstructured groups the extracted elements. This project then uses a separate text splitter to control the size of the chunks that go into the vector store.
 
 ```text
 UnstructuredLoader
@@ -298,8 +285,7 @@ If the dependency was not added, rerun the original
 - For arbitrary JSON records, Python's built-in `json`
   module may be more suitable.
 - Simple text extraction may not require Unstructured.
-- Gemini API is only required at the embedding stage
-  in this project.
+- During ingestion, the Gemini API is used for document embeddings.
 
 ## 11. References
 
@@ -308,6 +294,14 @@ If the dependency was not added, rerun the original
 - [Unstructured Partitioning](https://docs.unstructured.io/open-source/core-functionality/partitioning)
 - [Unstructured Chunking](https://docs.unstructured.io/open-source/core-functionality/chunking)
 
+## 12. From Chunks to the Vector Store
+
+- `RecursiveCharacterTextSplitter` splits the loaded text into chunks of up to 2,000 characters, with up to 200 characters of overlap.
+- `build_vector_store()` embeds those chunks with Gemini and adds them to the shared `InMemoryVectorStore`.
+- `ingest_if_new()` checks the SHA-256 hash of the file contents before calling `build_vector_store()`. An identical copy is skipped even if it has a different name. The hash is saved after ingestion succeeds.
+
+The store and the file hashes are kept in memory while the Python process is running.
+
 ## Next Stage
 
-[Text Splitting](./splitting.md)
+[Retrieval](./retrieval.md) shows how a question is matched with the chunks in the store.
