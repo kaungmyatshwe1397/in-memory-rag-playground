@@ -1,4 +1,4 @@
-# Local RAG Lab
+# In-Memory RAG Playground
 
 A small Python project for learning retrieval-augmented generation (RAG). Index a text file, ask a question about it, and see how the retrieved text reaches the model. Try the pipeline from the terminal or use the local Streamlit UI.
 
@@ -83,3 +83,7 @@ Open the local URL printed in the terminal. Choose a text file, click **Ingest f
 - [Ingestion](docs/ingestion.md) covers document loading and how the lab adds files to the index.
 - [Retrieval](docs/retrieval.md) covers query embeddings, chunk selection, and answer generation.
 - [Retriever search settings](docs/langchain_vector_retriver_method.md) explains similarity search, score thresholds, and MMR.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
