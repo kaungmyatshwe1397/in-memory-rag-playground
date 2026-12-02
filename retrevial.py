@@ -39,6 +39,7 @@ def data_retrieval_chain ():
 #     - Reusable: Chain can be saved, shared, and composed with other chains
 #     - Better debugging: LangChain provides better observability tools
     """
+    # Here we are rebuilding the vector store every time chain run so we need to make adjustment if we have already build store or need to buld or update the store as feature improvement
     vector_store = build_vector_store('sample.txt')
     retriever = vector_store.as_retriever(search_kwargs={"k":3})
 
@@ -55,24 +56,3 @@ if __name__ == '__main__':
     answer = data_retrieval_chain().invoke({"question": "What is this document about?"})
     print("\nAnswer:\n", answer)
 
-
-
-
-
-
-# def create_retrieval_chain_with_lcel():
-#     """
-#     Create a retrieval chain using LCEL (LangChain Expression Language).
-#     Returns a chain that can be invoked with {"question": "..."}
-
-#     Advantages over non-LCEL approach:
-#     - Declarative and composable: Easy to chain operations with pipe operator (|)
-#     - Built-in streaming: chain.stream() works out of the box
-#     - Built-in async: chain.ainvoke() and chain.astream() available
-#     - Batch processing: chain.batch() for multiple inputs
-#     - Type safety: Better integration with LangChain's type system
-#     - Less code: More concise and readable
-#     - Reusable: Chain can be saved, shared, and composed with other chains
-#     - Better debugging: LangChain provides better observability tools
-#     """
-#     retrieval_chain = 
