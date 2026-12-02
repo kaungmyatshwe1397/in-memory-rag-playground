@@ -1,10 +1,11 @@
 import os
 from dotenv import load_dotenv
-from ingestion import build_vector_store
+from ingestion import ingest_if_new,vector_store
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
+from langchain_core.vectorstores import InMemoryVectorStore
 
 load_dotenv()
 
@@ -24,7 +25,7 @@ prompt_template = ChatPromptTemplate.from_template(
     Provide a clear and concise explanation in burmese."""
 )
 
-def data_retrieval_chain ():
+def data_retrieval_chain (vector_store:InMemoryVectorStore):
     """ 
     Create a retrieval chain using LCEL (LangChain Expression Language).
 #     Returns a chain that can be invoked with {"question": "..."}
@@ -38,9 +39,7 @@ def data_retrieval_chain ():
 #     - Less code: More concise and readable
 #     - Reusable: Chain can be saved, shared, and composed with other chains
 #     - Better debugging: LangChain provides better observability tools
-    """
-    # Here we are rebuilding the vector store every time chain run so we need to make adjustment if we have already build store or need to buld or update the store as feature improvement
-    vector_store = build_vector_store('sample.txt')
+    """ 
     retriever = vector_store.as_retriever(search_kwargs={"k":3})
 
     return (
@@ -53,6 +52,16 @@ def data_retrieval_chain ():
         )
 
 if __name__ == '__main__':
-    answer = data_retrieval_chain().invoke({"question": "What is this document about?"})
+    print('='*40)
+    ingest_if_new("sample.txt")
+    print('='*40)
+
+    print('='*40)
+    print('Retrieving by using vector_store that data is ingested........')
+    chain = data_retrieval_chain(vector_store)
+    print('='*40)
+
+    
+    answer = chain.invoke({"question": "What is this document about?"})
     print("\nAnswer:\n", answer)
 
