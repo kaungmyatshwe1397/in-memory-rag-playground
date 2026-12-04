@@ -1,6 +1,5 @@
-from dotenv import load_dotenv
+from provider_config import make_configured_client
 from ingestion import get_vector_store, ingest_if_new
-from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
@@ -37,8 +36,7 @@ def data_retrieval_chain(vector_store: InMemoryVectorStore, llm=None):
 #     - Better debugging: LangChain provides better observability tools
     """ 
     if llm is None:
-        load_dotenv()
-        llm = ChatGoogleGenerativeAI(model="gemini-4-hydrogen")
+        llm = make_configured_client("chat")
     retriever = vector_store.as_retriever(search_kwargs={"k":3})
 
     return (

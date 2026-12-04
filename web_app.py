@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 
 import streamlit as st
 
+from provider_config import ProviderConfigError
 from ingestion import get_vector_store, ingest_if_new
 from retrevial import data_retrieval_chain
 
@@ -11,7 +12,11 @@ from retrevial import data_retrieval_chain
 def main() -> None:
     st.set_page_config(page_title="Local RAG Lab", page_icon="📄")
     st.title("Local RAG Lab")
-    vector_store = get_vector_store()
+    try:
+        vector_store = get_vector_store()
+    except ProviderConfigError as error:
+        st.error(str(error))
+        return
 
     with st.form("ingestion"):
         st.subheader("Add a document")
@@ -64,6 +69,8 @@ def main() -> None:
                     st.session_state["answer"] = st.session_state["chain"].invoke(
                         {"question": question}
                     )
+            except ProviderConfigError as error:
+                st.error(str(error))
             except Exception:
                 logging.exception("Could not answer the question")
                 st.error("Could not answer the question. Check the terminal for details.")

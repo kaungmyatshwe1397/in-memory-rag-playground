@@ -1,7 +1,5 @@
 from functools import cache
-from dotenv import load_dotenv
 from langchain_unstructured import UnstructuredLoader
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_text_splitters import CharacterTextSplitter,RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
@@ -9,6 +7,8 @@ from langchain_core.documents import Document
 from hashlib import file_digest
 from pathlib import Path
 from threading import Lock
+
+from provider_config import make_configured_client
 
 
 ingested_file_hashes: set[str] = set()
@@ -18,10 +18,28 @@ ingest_lock = Lock()
 file_path = 'sample.txt'
 @cache
 def get_vector_store() -> InMemoryVectorStore:
-    load_dotenv()
-    return InMemoryVectorStore(
-        GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
-    )
+    """Return the shared vector store used by the browser and standalone entry points.
+
+    `make_configured_client("embedding")` reads `RAG_EMBEDDING_PROVIDER`
+    and `RAG_EMBEDDING_MODEL` from the environment or `.env`, then passes
+    the model ID and provider credentials to `provider_setup.make_client()`.
+
+    For example, with only `GOOGLE_API_KEY` set, the helper builds the
+    equivalent of::
+
+        GoogleGenerativeAIEmbeddings(
+            model="models/gemini-embedding-001",
+            google_api_key=key,
+            vertexai=False,
+            max_retries=0,
+        )
+
+    Here `key` is the configured Google API key. The vector store uses this
+    client for both document chunks and search queries. Restart the process
+    after changing the provider or model so the cached store is rebuilt.
+    The interactive terminal passes its own store to `build_vector_store()`.
+    """
+    return InMemoryVectorStore(make_configured_client("embedding"))
 
 
 def document_loader(file_path:str)->list[Document]:

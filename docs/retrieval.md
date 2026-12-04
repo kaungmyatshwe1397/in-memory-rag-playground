@@ -36,13 +36,13 @@ answer = chain.invoke({"question": "What is this document about?"})
 print(answer)
 ```
 
-Run these lines in one Python session with a Gemini key configured for the demo. The terminal entry point supplies its own chat client and vector store. You can reuse the same chain after indexing another file in that session. Both operations use the same store.
+Run these lines in one Python session with the demo providers configured. The terminal entry point supplies its own chat client and vector store. You can reuse the same chain after indexing another file in that session. Both operations use the same store.
 
 ## 3. What Happens to the Question?
 
 ### Step 1 — Embed the question
 
-The retriever uses the store’s embedding model to turn the question into a vector. The terminal uses the model selected during setup. The Gemini demo uses `gemini-embedding-001`.
+The retriever uses the store’s embedding model to turn the question into a vector. The terminal uses the model selected during setup. The demos use the configured embedding model, which defaults to `gemini-embedding-001`.
 
 During retrieval, the store embeds the question and reuses the document vectors it already holds.
 

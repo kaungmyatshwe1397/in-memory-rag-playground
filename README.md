@@ -23,9 +23,27 @@ uv run main.py
 
 The terminal keeps the keys in memory for that run. If a request fails, the app identifies the provider, model, and role and offers to retry, replace the key, or edit the model ID. The app tests the chat model with a short request, then indexes `sample.txt`, asks “What is this document about?”, and prints the answer in Burmese.
 
-### Existing Gemini browser demo
+### Configure the browser and standalone demos
 
-The Streamlit demo uses the original Gemini configuration. Set `GOOGLE_API_KEY` in the environment or in the ignored `.env` file before starting it.
+The demos read settings from the environment or the ignored `.env` file. With only `GOOGLE_API_KEY` set, they use Gemini for both roles. To choose providers and models separately, set the options below. This example uses Anthropic chat and OpenAI embeddings.
+
+```dotenv
+RAG_CHAT_PROVIDER=Anthropic
+RAG_CHAT_MODEL=claude-sonnet-4-6
+RAG_EMBEDDING_PROVIDER=OpenAI
+RAG_EMBEDDING_MODEL=text-embedding-3-small
+```
+
+| Provider value | Roles | Credential setting |
+| --- | --- | --- |
+| `Google GenAI` | Chat, embeddings | `GOOGLE_API_KEY` |
+| `OpenAI` | Chat, embeddings | `OPENAI_API_KEY` |
+| `Anthropic` | Chat | `ANTHROPIC_API_KEY` |
+| `AWS Bedrock` | Chat, embeddings | `AWS_BEARER_TOKEN_BEDROCK` and `AWS_REGION` |
+
+For any role using a provider other than Google GenAI, set the corresponding model ID explicitly. Restart the browser server after changing settings so it creates a new in-memory index. The standalone demos read the settings on each run.
+
+### Run the browser demo
 
 ```bash
 uv run --no-sync --with streamlit streamlit run web_app.py --server.address 127.0.0.1
@@ -56,7 +74,7 @@ Open the local URL printed in the terminal. Choose a text file, click **Ingest f
 
 ## Test each step
 
-The standalone ingestion and retrieval demos use the same Gemini configuration as the browser demo.
+The standalone ingestion and retrieval demos use the same provider configuration as the browser demo.
 
 | Command | What it shows |
 | --- | --- |
