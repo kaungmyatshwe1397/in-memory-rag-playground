@@ -86,7 +86,7 @@ This lets you see what the retriever selected before an answer is generated.
 
 ### The store is empty in a new run
 
-The vector store lives in the Python process that created it. Index a file in the same process that will answer your question. The terminal entry point does both in one run, and the browser UI keeps one store while its server is running.
+The vector store lives in the Python process that created it. Index a file in the same process that will answer your question. The terminal entry point does both in one run, and the browser UI keeps a separate store for each session.
 
 ### `'bool' object has no attribute 'as_retriever'`
 

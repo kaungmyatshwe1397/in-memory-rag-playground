@@ -1,6 +1,8 @@
 # In-Memory RAG Playground
 
-A small Python project for learning retrieval-augmented generation (RAG). Index a text file, ask a question about it, and see how the retrieved text reaches the model. Connect your providers and run the pipeline from the terminal.
+A local Python playground for developers testing retrieval-augmented generation (RAG). Connect chat and embedding providers, index a text file, and ask questions from the terminal or Streamlit.
+
+[Local developer setup](docs/local-setup.md) covers cloning, installing dependencies, configuring providers, and running each entry point.
 
 ```text
 File → load → split → embed → in-memory vector store
@@ -23,33 +25,30 @@ uv run main.py
 
 The terminal keeps the keys in memory for that run. If a request fails, the app identifies the provider, model, and role and offers to retry, replace the key, or edit the model ID. The app tests the chat model with a short request, then indexes `sample.txt`, asks “What is this document about?”, and prints the answer in Burmese.
 
-### Configure the browser and standalone demos
+### Configure the standalone demos
 
-The demos read settings from the environment or the ignored `.env` file. With only `GOOGLE_API_KEY` set, they use Gemini for both roles. To choose providers and models separately, set the options below. This example uses Anthropic chat and OpenAI embeddings.
+The standalone scripts read provider settings from your shell environment or an ignored `.env` file. With only `GOOGLE_API_KEY` set, both roles use Gemini. [Configure and run the standalone demos](docs/local-setup.md#configure-the-standalone-demos).
 
-```dotenv
-RAG_CHAT_PROVIDER=Anthropic
-RAG_CHAT_MODEL=claude-sonnet-4-6
-RAG_EMBEDDING_PROVIDER=OpenAI
-RAG_EMBEDDING_MODEL=text-embedding-3-small
-```
+## Supported providers
 
-| Provider value | Roles | Credential setting |
-| --- | --- | --- |
-| `Google GenAI` | Chat, embeddings | `GOOGLE_API_KEY` |
-| `OpenAI` | Chat, embeddings | `OPENAI_API_KEY` |
-| `Anthropic` | Chat | `ANTHROPIC_API_KEY` |
-| `AWS Bedrock` | Chat, embeddings | `AWS_BEARER_TOKEN_BEDROCK` and `AWS_REGION` |
+| Provider | Chat | Embeddings | Standalone credential settings |
+| --- | --- | --- | --- |
+| 🔵 `Google GenAI` | ✓ | ✓ | `GOOGLE_API_KEY` |
+| ⚪ `OpenAI` | ✓ | ✓ | `OPENAI_API_KEY` |
+| 🟠 `Anthropic` | ✓ | — | `ANTHROPIC_API_KEY` |
+| 🟡 `AWS Bedrock` | ✓ | ✓ | `AWS_BEARER_TOKEN_BEDROCK`, `AWS_REGION` |
 
-For any role using a provider other than Google GenAI, set the corresponding model ID explicitly. Restart the browser server after changing settings so it creates a new in-memory index. The standalone demos read the settings on each run.
+Anthropic chat can be paired with any supported embedding provider. Model IDs are entered manually, and availability depends on your provider account and, for Bedrock, your region.
 
-### Run the browser demo
+## Run the browser demo
 
 ```bash
-uv run --no-sync --with streamlit streamlit run web_app.py --server.address 127.0.0.1
+uv run --with streamlit streamlit run web_app.py --server.address 127.0.0.1
 ```
 
-Open the local URL printed in the terminal. Choose a text file, click **Ingest file**, then enter a question and click **Get answer**. The page shows the latest answer. You can index another file while the app is running.
+Open the local URL printed in the terminal. Choose your chat and embedding providers, enter the keys and model IDs, and click **Start session**. If both roles use the same provider, enter one key. Upload a text file, click **Ingest file**, then enter a question and click **Get answer**.
+
+Each browser session has its own in-memory index. To change models, click **End session** and start a new one. Ending the session clears the index and answer, so upload your documents again.
 
 #### Browser demo
 
@@ -72,21 +71,17 @@ Open the local URL printed in the terminal. Choose a text file, click **Ingest f
 
 </details>
 
-## Test each step
+## How the playground works
 
-The standalone ingestion and retrieval demos use the same provider configuration as the browser demo.
+Use the playground to test whether a document can answer questions your users might ask. For example, upload a support policy and ask how long customers have to return an item. The app splits the policy into chunks and sends them to your embedding provider to build a searchable index. When you ask a question, it uses the same embedding model to find relevant chunks. The chat provider receives the question and those chunks to generate an answer.
 
-| Command | What it shows |
+The index lives in memory for the current run or browser session. In Streamlit, ending a session clears the index so you can start with a different embedding model and upload your documents again.
+
+## Document types
+
+| Format | How to test |
 | --- | --- |
-| `uv run ingestion.py` | Indexes `sample.txt`, tries it again to show duplicate detection, and prints the stored chunks. |
-| `uv run retrevial.py` | Indexes the sample in the current process, then uses the retrieval chain to answer a question. |
-| `uv run main.py` | Runs the complete pipeline from a single entry point. |
-
-## Project scope
-
-- The vector store and the file hashes live in Python memory. Each process starts with an empty store. Closing the terminal process or stopping the web app clears its index.
-- The embedding provider receives document chunks and questions. The chat provider receives the question and the retrieved chunks.
-- Start with a plain text file. Other formats depend on the loader and its optional dependencies.
+| Plain text (`.txt`) | Save a few paragraphs in `sample.txt` for the terminal and standalone demos, or upload a `.txt` file in Streamlit. Ask one question the file answers and one it leaves open. |
 
 ## Documentation
 

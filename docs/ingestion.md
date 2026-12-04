@@ -297,7 +297,7 @@ If the dependency was not added, rerun the original
 ## 12. From Chunks to the Vector Store
 
 - `RecursiveCharacterTextSplitter` splits the loaded text into chunks of up to 2,000 characters, with up to 200 characters of overlap.
-- `build_vector_store()` embeds those chunks with the embedding client attached to the `InMemoryVectorStore`. The terminal supplies its session store, and the browser and standalone demos use the shared store with the configured embedding model.
+- `build_vector_store()` embeds those chunks with the embedding client attached to the `InMemoryVectorStore`. The terminal and browser supply their session stores. The standalone demos use the default store configured through environment settings.
 - `ingest_if_new()` checks the SHA-256 hash of the file contents before calling `build_vector_store()`. An identical copy is skipped even if it has a different name. The hash is saved after ingestion succeeds.
 
 The store and the file hashes are kept in memory while the Python process is running.

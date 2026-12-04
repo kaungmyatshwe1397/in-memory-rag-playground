@@ -18,7 +18,7 @@ ingest_lock = Lock()
 file_path = 'sample.txt'
 @cache
 def get_vector_store() -> InMemoryVectorStore:
-    """Return the shared vector store used by the browser and standalone entry points.
+    """Return the shared vector store used by the standalone entry points.
 
     `make_configured_client("embedding")` reads `RAG_EMBEDDING_PROVIDER`
     and `RAG_EMBEDDING_MODEL` from the environment or `.env`, then passes
@@ -37,7 +37,7 @@ def get_vector_store() -> InMemoryVectorStore:
     Here `key` is the configured Google API key. The vector store uses this
     client for both document chunks and search queries. Restart the process
     after changing the provider or model so the cached store is rebuilt.
-    The interactive terminal passes its own store to `build_vector_store()`.
+    The interactive terminal and browser pass their own stores during ingestion.
     """
     return InMemoryVectorStore(make_configured_client("embedding"))
 
@@ -78,22 +78,31 @@ def build_vector_store(
 
     return store
 
-def ingest_if_new(file_path: str | Path) -> bool:
-    """Call build_vector_store only for file content we haven't seen."""
+def ingest_if_new(
+    file_path: str | Path,
+    *,
+    store: InMemoryVectorStore | None = None,
+    file_hashes: set[str] | None = None,
+) -> bool:
+    """Index new content using the default index or the caller's store and hashes."""
+    if (store is None) != (file_hashes is None):
+        raise ValueError("Supply the vector store and its file hashes together.")
+    if file_hashes is None:
+        file_hashes = ingested_file_hashes
     path = Path(file_path)
     with path.open("rb") as source:
         file_hash = file_digest(source, "sha256").hexdigest()
 
     # Keep the duplicate check and hash update together.
     with ingest_lock:
-        if file_hash in ingested_file_hashes:
+        if file_hash in file_hashes:
             print(f'{file_path} is already embedded.')
             return False
 
-        build_vector_store(str(path))
-        ingested_file_hashes.add(file_hash)
+        store = build_vector_store(path, store)
+        file_hashes.add(file_hash)
         print(f"Ingestion for : {file_path} is success.")
-        print(f"Total records: {len(get_vector_store().store)}")
+        print(f"Total records: {len(store.store)}")
         return True    
 
 
