@@ -1,4 +1,4 @@
-import os
+from functools import cache
 from dotenv import load_dotenv
 from langchain_unstructured import UnstructuredLoader
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
@@ -10,19 +10,18 @@ from hashlib import file_digest
 from pathlib import Path
 from threading import Lock
 
-load_dotenv()
 
 ingested_file_hashes: set[str] = set()
 ingest_lock = Lock()
 
 
 file_path = 'sample.txt'
-embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
-vector_store = InMemoryVectorStore(embeddings)
-
-
-
-
+@cache
+def get_vector_store() -> InMemoryVectorStore:
+    load_dotenv()
+    return InMemoryVectorStore(
+        GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
+    )
 
 
 def document_loader(file_path:str)->list[Document]:
@@ -42,7 +41,11 @@ def text_splitter(document:list[Document])->list[Document]:
      return text_chunks
 
 
-def build_vector_store(file_path) -> InMemoryVectorStore:
+def build_vector_store(
+    file_path: str | Path, store: InMemoryVectorStore | None = None
+) -> InMemoryVectorStore:
+    if store is None:
+        store = get_vector_store()
     print("Initiating local vector store ...")
 
     print ("data loading ....")
@@ -52,10 +55,10 @@ def build_vector_store(file_path) -> InMemoryVectorStore:
     text_chunks = text_splitter(document)
     
     print("Embedding and storing chunks ...")
-    vector_data = vector_store.add_documents(documents=text_chunks)
+    vector_data = store.add_documents(documents=text_chunks)
     print(f"Stored {len(vector_data)} documents successfully.")
 
-    return vector_store
+    return store
 
 def ingest_if_new(file_path: str | Path) -> bool:
     """Call build_vector_store only for file content we haven't seen."""
@@ -72,7 +75,7 @@ def ingest_if_new(file_path: str | Path) -> bool:
         build_vector_store(str(path))
         ingested_file_hashes.add(file_hash)
         print(f"Ingestion for : {file_path} is success.")
-        print(f"Total records: {len(vector_store.store)}")
+        print(f"Total records: {len(get_vector_store().store)}")
         return True    
 
 
@@ -84,7 +87,7 @@ if __name__ == '__main__':
 
     print(ingest_if_new(file_path))  # True
     print(ingest_if_new(file_path))  # False
-    store = vector_store
+    store = get_vector_store()
 
     for record in store.store.values():
         print("ID:", record["id"])

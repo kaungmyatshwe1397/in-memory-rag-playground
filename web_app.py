@@ -4,13 +4,14 @@ from tempfile import TemporaryDirectory
 
 import streamlit as st
 
-from ingestion import ingest_if_new, vector_store
+from ingestion import get_vector_store, ingest_if_new
 from retrevial import data_retrieval_chain
 
 
 def main() -> None:
     st.set_page_config(page_title="Local RAG Lab", page_icon="📄")
     st.title("Local RAG Lab")
+    vector_store = get_vector_store()
 
     with st.form("ingestion"):
         st.subheader("Add a document")

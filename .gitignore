@@ -27,3 +27,6 @@ __pycache__/
 venv/
 
 sample.txt
+
+# Local task notes
+/tasks.txt

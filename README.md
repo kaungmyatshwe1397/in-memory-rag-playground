@@ -1,41 +1,31 @@
 # In-Memory RAG Playground
 
-A small Python project for learning retrieval-augmented generation (RAG). Index a text file, ask a question about it, and see how the retrieved text reaches the model. Try the pipeline from the terminal or use the local Streamlit UI.
+A small Python project for learning retrieval-augmented generation (RAG). Index a text file, ask a question about it, and see how the retrieved text reaches the model. Connect your providers and run the pipeline from the terminal.
 
 ```text
 File → load → split → embed → in-memory vector store
-Question → embed → retrieve relevant chunks → prompt → Gemini answer
+Question → embed → retrieve relevant chunks → prompt → answer from the chat model
 ```
 
 ## Quick start
 
-You need Python 3.12 or newer, [uv](https://docs.astral.sh/uv/getting-started/installation/), and a [Gemini API key](https://ai.google.dev/gemini-api/docs/api-key).
+You need Python 3.12 or newer, [uv](https://docs.astral.sh/uv/getting-started/installation/), and an API key for each provider you connect.
 
-From the project root, install the project dependencies.
-
-```bash
-uv sync
-```
-
-Create a `.env` file in the project root and set your API key.
-
-```dotenv
-GOOGLE_API_KEY=replace_with_your_key
-```
-
-The repository ignores `.env`. Keep your key there or set it in your environment.
-
-### Try it from the terminal
-
-Create a `sample.txt` file in the project root with a few paragraphs of any text you want to query. The sample file is ignored by Git.
+Create a `sample.txt` file in the project root with a few paragraphs you want to query, then run:
 
 ```bash
 uv run main.py
 ```
 
-The script indexes `sample.txt`, asks “What is this document about?”, and prints the answer in Burmese.
+1. Choose Google GenAI, OpenAI, Anthropic, or AWS Bedrock and enter the API key at the hidden prompt. For Bedrock, use a Bedrock bearer API key and enter its AWS region.
+2. Enter a chat model ID. The displayed IDs are examples. Availability depends on the provider, account, and region.
+3. Choose the embedding provider and enter an embedding model ID. Google GenAI, OpenAI, and AWS Bedrock can reuse the chat key when both roles use the same provider. Anthropic's direct API covers chat, so connect another provider for embeddings or switch chat providers to use one key.
 
-### Try it in the browser
+The terminal keeps the keys in memory for that run. If a request fails, the app identifies the provider, model, and role and offers to retry, replace the key, or edit the model ID. The app tests the chat model with a short request, then indexes `sample.txt`, asks “What is this document about?”, and prints the answer in Burmese.
+
+### Existing Gemini browser demo
+
+The Streamlit demo uses the original Gemini configuration. Set `GOOGLE_API_KEY` in the environment or in the ignored `.env` file before starting it.
 
 ```bash
 uv run --no-sync --with streamlit streamlit run web_app.py --server.address 127.0.0.1
@@ -66,6 +56,8 @@ Open the local URL printed in the terminal. Choose a text file, click **Ingest f
 
 ## Test each step
 
+The standalone ingestion and retrieval demos use the same Gemini configuration as the browser demo.
+
 | Command | What it shows |
 | --- | --- |
 | `uv run ingestion.py` | Indexes `sample.txt`, tries it again to show duplicate detection, and prints the stored chunks. |
@@ -75,7 +67,7 @@ Open the local URL printed in the terminal. Choose a text file, click **Ingest f
 ## Project scope
 
 - The vector store and the file hashes live in Python memory. Each process starts with an empty store. Closing the terminal process or stopping the web app clears its index.
-- The project uses Gemini for document and question embeddings and for answer generation. Document text and questions are sent to the Gemini API during those steps.
+- The embedding provider receives document chunks and questions. The chat provider receives the question and the retrieved chunks.
 - Start with a plain text file. Other formats depend on the loader and its optional dependencies.
 
 ## Documentation

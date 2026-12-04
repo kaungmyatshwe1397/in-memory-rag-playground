@@ -17,7 +17,7 @@ Format the Retrieved Chunks
     ↓
 Prompt with Context and Question
     ↓
-Gemini Answer
+Answer from the chat model
 ```
 
 ## 2. Use the Existing Vector Store
@@ -25,25 +25,26 @@ Gemini Answer
 Ingestion puts chunks into the vector store. In this project, `data_retrieval_chain()` receives that store and creates a retriever from it.
 
 ```python
-from ingestion import ingest_if_new, vector_store
+from ingestion import get_vector_store, ingest_if_new
 from retrevial import data_retrieval_chain
 
 ingest_if_new("sample.txt")
+vector_store = get_vector_store()
 chain = data_retrieval_chain(vector_store)
 
 answer = chain.invoke({"question": "What is this document about?"})
 print(answer)
 ```
 
-Run these lines in one Python session. You can reuse the same chain after indexing another file in that session. Both operations use the same store.
+Run these lines in one Python session with a Gemini key configured for the demo. The terminal entry point supplies its own chat client and vector store. You can reuse the same chain after indexing another file in that session. Both operations use the same store.
 
 ## 3. What Happens to the Question?
 
 ### Step 1 — Embed the question
 
-The retriever uses the store’s embedding model to turn the question into a vector. In this project, that model is `gemini-embedding-001`.
+The retriever uses the store’s embedding model to turn the question into a vector. The terminal uses the model selected during setup. The Gemini demo uses `gemini-embedding-001`.
 
-A new `batchEmbedContents` request during retrieval is expected. It embeds the question, and the store reuses the document vectors it already holds.
+During retrieval, the store embeds the question and reuses the document vectors it already holds.
 
 ### Step 2 — Find the closest chunks
 
@@ -64,7 +65,7 @@ See [Retriever search settings](langchain_vector_retriver_method.md) for other w
 | `question` | The original question typed by the user |
 | `context` | The text of the retrieved chunks |
 
-Gemini receives both fields. The prompt asks for a concise answer in Burmese based on the provided context. `StrOutputParser` returns the model’s answer as a string.
+The chat model receives both fields. The prompt asks for a concise answer in Burmese based on the provided context. `StrOutputParser` returns the model’s answer as a string.
 
 ## 4. Inspect the Retrieved Chunks
 
